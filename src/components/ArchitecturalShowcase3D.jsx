@@ -10,6 +10,7 @@ import {
   disposeSceneGraph,
   stageProgress,
 } from "./three/sceneHelpers.js";
+import { registerPendingModel } from "../utils/preloadAssets.js";
 
 const FOV_TAN = Math.tan((40 * Math.PI) / 360);
 
@@ -66,6 +67,8 @@ export default function ArchitecturalShowcase3D({ variant = "commercial" }) {
     const container = containerRef.current;
     if (!container) return undefined;
 
+    const markModelReady = registerPendingModel();
+
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({
@@ -74,6 +77,7 @@ export default function ArchitecturalShowcase3D({ variant = "commercial" }) {
         powerPreference: "high-performance",
       });
     } catch {
+      markModelReady();
       setWebglUnsupported(true);
       return undefined;
     }
@@ -81,7 +85,7 @@ export default function ArchitecturalShowcase3D({ variant = "commercial" }) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0x000000, 0);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
     renderer.domElement.style.display = "block";
@@ -391,9 +395,15 @@ export default function ArchitecturalShowcase3D({ variant = "commercial" }) {
       renderer.render(scene, camera);
     }
 
+    // Pre-compile shaders & mark this 3D model ready for the preloader gate
+    renderer.compile(scene, camera);
+    renderer.render(scene, camera);
+    markModelReady();
+
     animate();
 
     return () => {
+      markModelReady();
       cancelAnimationFrame(frameId);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);

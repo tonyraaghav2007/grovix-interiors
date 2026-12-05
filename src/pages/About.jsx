@@ -1,10 +1,6 @@
-import { lazy, Suspense } from "react";
 import { motion } from "framer-motion";
 import PageTransition from "../components/PageTransition.jsx";
-
-const InteriorShowcaseGrid = lazy(
-  () => import("../components/InteriorShowcaseGrid.jsx"),
-);
+import InteriorShowcaseGrid from "../components/InteriorShowcaseGrid.jsx";
 
 export default function About() {
   return (
@@ -55,15 +51,7 @@ export default function About() {
             </p>
           </div>
 
-          <Suspense
-            fallback={
-              <div className="h-[24rem] flex items-center justify-center text-xs uppercase tracking-widest text-white/40">
-                Loading 3D Interior Studies...
-              </div>
-            }
-          >
-            <InteriorShowcaseGrid />
-          </Suspense>
+          <InteriorShowcaseGrid />
         </div>
       </div>
     </PageTransition>

@@ -1,46 +1,35 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { preloadAllSiteAssets } from "../utils/preloadAssets.js";
 
 export default function Preloader({ onComplete }) {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    const connection =
-      navigator.connection ||
-      navigator.mozConnection ||
-      navigator.webkitConnection;
-    const effectiveType = connection?.effectiveType || "4g";
-    let duration = 1500;
-    if (effectiveType === "3g") duration = 3000;
-    if (effectiveType === "2g" || effectiveType === "slow-2g") duration = 6000;
+    let cancelled = false;
+    const minDisplayMs = 650;
+    const startTime = performance.now();
 
-    let finished = false;
-    const ticker = setInterval(() => {
-      setProgress((value) => (value >= 90 ? 90 : value + Math.random() * 20));
-    }, duration / 10);
-
-    const finish = () => {
-      if (finished) return;
-      finished = true;
-      clearInterval(ticker);
-      setProgress(100);
+    preloadAllSiteAssets((pct) => {
+      if (!cancelled) {
+        setProgress((prev) => Math.max(prev, pct));
+      }
+    }).then(() => {
+      if (cancelled) return;
+      const elapsed = performance.now() - startTime;
+      const remaining = Math.max(0, minDisplayMs - elapsed);
       setTimeout(() => {
-        onComplete();
-      }, 600);
-    };
-
-    let loadTimer;
-    if (document.readyState === "complete") {
-      loadTimer = setTimeout(finish, duration);
-    } else {
-      window.addEventListener("load", finish);
-      loadTimer = setTimeout(finish, duration * 2.5);
-    }
+        if (!cancelled) {
+          setProgress(100);
+          setTimeout(() => {
+            if (!cancelled) onComplete();
+          }, 320);
+        }
+      }, remaining);
+    });
 
     return () => {
-      clearInterval(ticker);
-      clearTimeout(loadTimer);
-      window.removeEventListener("load", finish);
+      cancelled = true;
     };
   }, [onComplete]);
 
@@ -76,11 +65,11 @@ export default function Preloader({ onComplete }) {
           <motion.div
             className="h-full bg-white"
             animate={{ width: `${Math.min(100, progress)}%` }}
-            transition={{ ease: "linear", duration: 0.2 }}
+            transition={{ ease: "easeOut", duration: 0.25 }}
           />
         </div>
         <div className="mt-4 text-white/40 text-xs font-mono tracking-widest">
-          {shown}% / INITIALIZING
+          {shown}% / LOADING ASSETS &amp; 3D
         </div>
       </motion.div>
     </motion.div>

@@ -97,11 +97,12 @@ function populateBalconyDetails(parent, { x, y, z, width, depth, index, swayingC
     metalness: 0.65,
     roughness: 0.35,
   });
-  const glassRailMat = new THREE.MeshPhysicalMaterial({
+  const glassRailMat = new THREE.MeshStandardMaterial({
     color: "#8fa8bc",
     transparent: true,
     opacity: 0.28,
-    roughness: 0.15,
+    roughness: 0.12,
+    metalness: 0.25,
   });
   const potMat = new THREE.MeshStandardMaterial({
     color: "#9a5b3c",
@@ -357,13 +358,14 @@ export function buildResidentialBlock() {
 
     // Warm lit apartment windows (cutaway floors use semi-transparent front glazing that fades open when zoomed)
     if (isInteriorFloor) {
-      const roomGlassMat = new THREE.MeshPhysicalMaterial({
+      const roomGlassMat = new THREE.MeshStandardMaterial({
         color: "#ffd9a8",
         emissive: "#ff9f43",
         emissiveIntensity: 0.35,
         transparent: true,
         opacity: 0.34,
-        roughness: 0.15,
+        roughness: 0.12,
+        metalness: 0.2,
       });
       interiorGlassMats[f] = roomGlassMat;
 

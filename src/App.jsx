@@ -6,17 +6,11 @@ import Navbar from "./components/Navbar.jsx";
 import Footer from "./components/Footer.jsx";
 import Preloader from "./components/Preloader.jsx";
 import AppRoutes from "./components/AppRoutes.jsx";
-import { featuredWorks, heroProjects } from "./data/projects.js";
 
 export default function App() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    [...heroProjects, ...featuredWorks].forEach((item) => {
-      const img = new Image();
-      img.src = item.image;
-    });
-
     const lenis = new Lenis({
       duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - 2 ** (-10 * t)),
@@ -45,19 +39,19 @@ export default function App() {
             )}
           </AnimatePresence>
 
-          {!loading && (
-            <>
-              <Navbar />
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.85, ease: "easeOut" }}
-              >
-                <AppRoutes />
-                <Footer />
-              </motion.div>
-            </>
-          )}
+          {!loading && <Navbar />}
+
+          {/* Mount routes immediately behind the solid Preloader so 3D WebGL shaders and images load before reveal */}
+          <motion.div
+            initial={false}
+            animate={{ opacity: loading ? 0 : 1 }}
+            transition={{ duration: 0.75, ease: "easeOut" }}
+            aria-hidden={loading}
+            className={loading ? "pointer-events-none select-none" : undefined}
+          >
+            <AppRoutes />
+            <Footer />
+          </motion.div>
         </div>
       </LayoutGroup>
     </BrowserRouter>

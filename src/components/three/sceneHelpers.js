@@ -78,7 +78,7 @@ export function disposeSceneGraph(root) {
       for (const mat of materials) {
         for (const key of Object.keys(mat)) {
           const val = mat[key];
-          if (val && typeof val === "object" && val.isTexture) {
+          if (val && typeof val === "object" && val.isTexture && !val.userData?.cached) {
             val.dispose();
           }
         }

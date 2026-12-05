@@ -4,6 +4,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { INTERIOR_SHOWCASE_SPECS } from "./three/buildShowcaseBoxes.js";
 import { disposeSceneGraph } from "./three/sceneHelpers.js";
 import useVerticalScreen from "../hooks/useVerticalScreen.js";
+import { registerPendingModel } from "../utils/preloadAssets.js";
 
 /**
  * Renders 6 rotating 3D cutaway interior boxes inside one shared transparent
@@ -29,6 +30,8 @@ export default function InteriorShowcaseGrid() {
     const wrapper = wrapperRef.current;
     if (!wrapper) return undefined;
 
+    const markModelReady = registerPendingModel();
+
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({
@@ -37,6 +40,7 @@ export default function InteriorShowcaseGrid() {
         powerPreference: "high-performance",
       });
     } catch {
+      markModelReady();
       setWebglUnsupported(true);
       return undefined;
     }
@@ -44,7 +48,7 @@ export default function InteriorShowcaseGrid() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0x000000, 0);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
     renderer.domElement.style.position = "absolute";
@@ -150,9 +154,15 @@ export default function InteriorShowcaseGrid() {
       }
     }
 
+    for (const item of boxes) {
+      renderer.compile(item.scene, item.camera);
+    }
+
     animate();
+    markModelReady();
 
     return () => {
+      markModelReady();
       cancelAnimationFrame(frameId);
       resizeObserver.disconnect();
       for (const item of boxes) {

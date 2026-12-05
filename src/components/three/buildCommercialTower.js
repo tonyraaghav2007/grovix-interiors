@@ -29,16 +29,14 @@ export function buildCommercialTower() {
     roughness: 0.5,
     metalness: 0.3,
   });
-  const glassMat = new THREE.MeshPhysicalMaterial({
+  const glassMat = new THREE.MeshStandardMaterial({
     color: "#224663",
     emissive: "#0d2338",
     emissiveIntensity: 0.55,
-    metalness: 0.28,
+    metalness: 0.35,
     roughness: 0.1,
-    transmission: 0.25,
     transparent: true,
     opacity: 0.52,
-    reflectivity: 0.9,
   });
   const mullionMat = new THREE.MeshStandardMaterial({
     color: "#12161c",

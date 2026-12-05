@@ -107,15 +107,14 @@ function createRoomBoxScene({
 
   // Back wall (solid or twilight steel-framed glazing)
   const backMat = glassBack
-    ? new THREE.MeshPhysicalMaterial({
+    ? new THREE.MeshStandardMaterial({
         color: "#224a68",
         emissive: "#0c253c",
         emissiveIntensity: 0.75,
         transparent: true,
-        opacity: 0.56,
-        roughness: 0.08,
-        metalness: 0.1,
-        reflectivity: 0.95,
+        opacity: 0.58,
+        roughness: 0.12,
+        metalness: 0.35,
       })
     : wallMat;
   const backWall = new THREE.Mesh(
@@ -664,12 +663,10 @@ function buildKitchenAtelierBox() {
   });
   const g = box.content;
 
-  const marbleMat = new THREE.MeshPhysicalMaterial({
+  const marbleMat = new THREE.MeshStandardMaterial({
     map: marbleTex,
     roughness: 0.14,
-    metalness: 0.05,
-    clearcoat: 0.85,
-    clearcoatRoughness: 0.12,
+    metalness: 0.12,
   });
   const walnutMat = new THREE.MeshStandardMaterial({
     map: walnut.map,
@@ -811,18 +808,16 @@ function buildTravertineSpaBox() {
     roughness: 0.58,
   });
 
-  const waterMat = new THREE.MeshPhysicalMaterial({
+  const waterMat = new THREE.MeshStandardMaterial({
     color: "#3c94a3",
     emissive: "#1a5661",
-    emissiveIntensity: 0.72,
+    emissiveIntensity: 0.75,
     bumpMap: waterBump,
     bumpScale: 0.025,
-    roughness: 0.06,
-    metalness: 0.05,
-    transmission: 0.35,
+    roughness: 0.08,
+    metalness: 0.32,
     transparent: true,
-    opacity: 0.86,
-    reflectivity: 0.95,
+    opacity: 0.84,
   });
 
   // Beveled limestone soaking basin

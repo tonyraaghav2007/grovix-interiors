@@ -1,19 +1,7 @@
-import { lazy, Suspense } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import useVerticalScreen from "../hooks/useVerticalScreen.js";
-
-const ArchitecturalShowcase3D = lazy(
-  () => import("./ArchitecturalShowcase3D.jsx"),
-);
-
-function ModelLoader() {
-  return (
-    <div className="h-full w-full flex items-center justify-center text-[0.75rem] uppercase tracking-widest text-white/40">
-      Loading 3D Model...
-    </div>
-  );
-}
+import ArchitecturalShowcase3D from "./ArchitecturalShowcase3D.jsx";
 
 export default function Philosophy() {
   const isVertical = useVerticalScreen();
@@ -61,14 +49,10 @@ export default function Philosophy() {
 
         <div className="space-y-[2rem]">
           <div className="relative h-[23rem] w-full">
-            <Suspense fallback={<ModelLoader />}>
-              <ArchitecturalShowcase3D variant="commercial" />
-            </Suspense>
+            <ArchitecturalShowcase3D variant="commercial" />
           </div>
           <div className="relative h-[23rem] w-full">
-            <Suspense fallback={<ModelLoader />}>
-              <ArchitecturalShowcase3D variant="residential" />
-            </Suspense>
+            <ArchitecturalShowcase3D variant="residential" />
           </div>
         </div>
       </section>
@@ -85,9 +69,7 @@ export default function Philosophy() {
           transition={{ duration: 0.9, ease: "easeOut" }}
           className="col-span-4 relative min-h-[24rem] h-[min(44rem,74vh)] w-full"
         >
-          <Suspense fallback={<ModelLoader />}>
-            <ArchitecturalShowcase3D variant="commercial" />
-          </Suspense>
+          <ArchitecturalShowcase3D variant="commercial" />
         </motion.div>
 
         <motion.div
@@ -135,9 +117,7 @@ export default function Philosophy() {
           transition={{ duration: 0.9, ease: "easeOut" }}
           className="col-span-4 relative min-h-[24rem] h-[min(44rem,74vh)] w-full"
         >
-          <Suspense fallback={<ModelLoader />}>
-            <ArchitecturalShowcase3D variant="residential" />
-          </Suspense>
+          <ArchitecturalShowcase3D variant="residential" />
         </motion.div>
       </div>
     </section>

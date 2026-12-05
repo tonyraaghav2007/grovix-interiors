@@ -6,6 +6,7 @@ import Navbar from "./components/Navbar.jsx";
 import Footer from "./components/Footer.jsx";
 import Preloader from "./components/Preloader.jsx";
 import AppRoutes from "./components/AppRoutes.jsx";
+import { preloadPracticeShowcase } from "./utils/preloadAssets.js";
 
 export default function App() {
   const [loading, setLoading] = useState(true);
@@ -28,6 +29,15 @@ export default function App() {
       lenis.destroy();
     };
   }, []);
+
+  // Once the initial Home page is loaded, immediately warm Practice page 3D models in background
+  useEffect(() => {
+    if (loading) return undefined;
+    const timer = setTimeout(() => {
+      preloadPracticeShowcase();
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [loading]);
 
   return (
     <BrowserRouter>

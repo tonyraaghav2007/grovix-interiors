@@ -1,8 +1,18 @@
+import { lazy, Suspense } from "react";
 import { motion } from "framer-motion";
 import PageTransition from "../components/PageTransition.jsx";
-import InteriorShowcaseGrid from "../components/InteriorShowcaseGrid.jsx";
+import {
+  getLoadedPracticeShowcase,
+  preloadPracticeShowcase,
+} from "../utils/preloadAssets.js";
+
+const LazyInteriorShowcaseGrid = lazy(() =>
+  preloadPracticeShowcase().then((component) => ({ default: component })),
+);
 
 export default function About() {
+  const PreloadedShowcase = getLoadedPracticeShowcase();
+
   return (
     <PageTransition>
       <div className="pt-[7.5rem] md:pt-[10rem] pb-[5rem] px-[1.25rem] md:px-[2.5rem] min-h-screen flex flex-col items-center">
@@ -51,7 +61,19 @@ export default function About() {
             </p>
           </div>
 
-          <InteriorShowcaseGrid />
+          {PreloadedShowcase ? (
+            <PreloadedShowcase />
+          ) : (
+            <Suspense
+              fallback={
+                <div className="h-[24rem] flex items-center justify-center text-xs uppercase tracking-widest text-white/40">
+                  Loading 3D Interior Studies...
+                </div>
+              }
+            >
+              <LazyInteriorShowcaseGrid />
+            </Suspense>
+          )}
         </div>
       </div>
     </PageTransition>

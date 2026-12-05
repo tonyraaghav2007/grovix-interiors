@@ -1,9 +1,11 @@
 import { featuredWorks, heroProjects } from "../data/projects.js";
-import { warmShowcaseTextures } from "../components/three/proceduralTextures.js";
 
 let registeredModels = 0;
 let readyModels = 0;
 const readinessListeners = new Set();
+
+let practicePreloadPromise = null;
+let loadedPracticeComponent = null;
 
 function notifyReadiness() {
   for (const listener of readinessListeners) {
@@ -26,6 +28,28 @@ export function registerPendingModel() {
     readyModels += 1;
     notifyReadiness();
   };
+}
+
+/**
+ * Dynamically preloads the Practice (/about) 3D showcase chunk and warms all
+ * procedural PBR textures in the background once the home page is ready.
+ */
+export function preloadPracticeShowcase() {
+  if (!practicePreloadPromise) {
+    practicePreloadPromise = Promise.all([
+      import("../components/InteriorShowcaseGrid.jsx"),
+      import("../components/three/proceduralTextures.js"),
+    ]).then(([gridMod, texMod]) => {
+      texMod.warmShowcaseTextures();
+      loadedPracticeComponent = gridMod.default;
+      return gridMod.default;
+    });
+  }
+  return practicePreloadPromise;
+}
+
+export function getLoadedPracticeShowcase() {
+  return loadedPracticeComponent;
 }
 
 function waitForModelsReady(timeoutMs = 8000) {
@@ -91,12 +115,13 @@ function waitForDocumentLoad(timeoutMs = 5000) {
 }
 
 /**
- * Preloads all project images, warms procedural PBR textures, and waits for
- * document load + all mounted 3D WebGL models to compile before unlocking UI.
+ * Preloads project images, document readiness, and the active page's 3D
+ * WebGL models (only the 2 Home models initially on /; Practice 3D loads right
+ * after Home opens).
  */
 export async function preloadAllSiteAssets(onProgress) {
   const images = [...heroProjects, ...featuredWorks].map((p) => p.image);
-  const totalSteps = images.length + 3; // images + textures + doc + 3D models
+  const totalSteps = images.length + 2; // images + doc + mounted 3D models
   let completed = 0;
 
   const tick = () => {
@@ -104,9 +129,11 @@ export async function preloadAllSiteAssets(onProgress) {
     onProgress(Math.min(99, Math.round((completed / totalSteps) * 100)));
   };
 
-  // Generate & cache all 256x256 procedural PBR textures immediately
-  warmShowcaseTextures();
-  tick();
+  // If user landed directly on /about, preload the Practice 3D chunk before dismissing Preloader
+  const initialPracticeLoad =
+    typeof window !== "undefined" && window.location.pathname === "/about"
+      ? preloadPracticeShowcase()
+      : Promise.resolve();
 
   const imagePromises = images.map((src) =>
     loadSingleImage(src).then(() => {
@@ -118,17 +145,19 @@ export async function preloadAllSiteAssets(onProgress) {
     tick();
   });
 
-  // Give React a frame to mount hidden 3D components so they register before awaiting
-  const modelsPromise = new Promise((resolve) => {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        waitForModelsReady().then(() => {
-          tick();
-          resolve();
+  const modelsPromise = initialPracticeLoad.then(
+    () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            waitForModelsReady().then(() => {
+              tick();
+              resolve();
+            });
+          });
         });
-      });
-    });
-  });
+      }),
+  );
 
   await Promise.all([...imagePromises, docPromise, modelsPromise]);
   onProgress(100);

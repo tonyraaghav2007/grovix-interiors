@@ -1,61 +1,35 @@
-import { useRef } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import useVerticalScreen from "../hooks/useVerticalScreen.js";
 
-export default function ProjectCard({ project }) {
+export default function ProjectCard({ project, onSelect }) {
   const isVertical = useVerticalScreen();
-  const cardRef = useRef(null);
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-  const smoothX = useSpring(pointerX, { stiffness: 150, damping: 15 });
-  const rotateX = useTransform(
-    useSpring(pointerY, { stiffness: 150, damping: 15 }),
-    [-0.5, 0.5],
-    ["5deg", "-5deg"],
-  );
-  const rotateY = useTransform(smoothX, [-0.5, 0.5], ["-5deg", "5deg"]);
-
-  function onMouseMove(event) {
-    if (isVertical || !cardRef.current) return;
-    const bounds = cardRef.current.getBoundingClientRect();
-    pointerX.set((event.clientX - bounds.left) / bounds.width - 0.5);
-    pointerY.set((event.clientY - bounds.top) / bounds.height - 0.5);
-  }
-
-  function onMouseLeave() {
-    pointerX.set(0);
-    pointerY.set(0);
-  }
 
   return (
-    <motion.div
-      ref={cardRef}
-      onMouseMove={onMouseMove}
-      onMouseLeave={onMouseLeave}
-      style={
-        isVertical
-          ? undefined
-          : { rotateX, rotateY, transformStyle: "preserve-3d" }
-      }
-      className={`relative h-[22rem] md:h-[30rem] rounded-3xl cursor-pointer ${
+    <motion.button
+      type="button"
+      layoutId={`project-card-${project.uid}`}
+      onClick={() => onSelect(project)}
+      whileHover={isVertical ? undefined : { y: -6 }}
+      transition={{ layout: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } }}
+      className={`relative h-[22rem] md:h-[30rem] w-full text-left rounded-3xl cursor-pointer overflow-hidden bg-[#141414] border border-white/10 shadow-2xl group ${
         isVertical ? "col-span-1" : project.colSpan
-      } group`}
+      }`}
     >
-      <div
-        className="absolute inset-0 rounded-3xl overflow-hidden shadow-2xl"
-        style={isVertical ? undefined : { transform: "translateZ(0px)" }}
-      >
-        <img
-          src={project.image}
-          alt={project.title}
-          className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/10 transition-opacity duration-500 group-hover:opacity-80" />
+      <img
+        src={project.image}
+        alt={project.title}
+        loading="eager"
+        decoding="async"
+        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/10 transition-opacity duration-500 group-hover:opacity-90" />
+
+      <div className="hidden md:flex absolute top-[1.25rem] right-[1.25rem] glass rounded-full px-[0.875rem] py-[0.375rem] text-[0.6875rem] uppercase tracking-[0.18em] text-white/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 items-center gap-[0.35rem]">
+        <span>View Project</span>
+        <span>↗</span>
       </div>
-      <div
-        className="absolute bottom-[1rem] left-[1rem] right-[1rem] md:bottom-[1.5rem] md:left-[1.5rem] md:right-[1.5rem] p-[1.125rem] md:p-[1.5rem] glass rounded-2xl pointer-events-none flex flex-col justify-end transition-all duration-500 shadow-xl"
-        style={isVertical ? undefined : { transform: "translateZ(60px)" }}
-      >
+
+      <div className="absolute bottom-[1rem] left-[1rem] right-[1rem] md:bottom-[1.5rem] md:left-[1.5rem] md:right-[1.5rem] p-[1.125rem] md:p-[1.5rem] glass rounded-2xl pointer-events-none flex flex-col justify-end shadow-xl">
         <span className="text-[0.7rem] md:text-[0.75rem] font-medium tracking-widest text-primary uppercase mb-[0.25rem]">
           {project.category}
         </span>
@@ -70,6 +44,6 @@ export default function ProjectCard({ project }) {
           </div>
         </div>
       </div>
-    </motion.div>
+    </motion.button>
   );
 }

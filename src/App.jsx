@@ -6,11 +6,17 @@ import Navbar from "./components/Navbar.jsx";
 import Footer from "./components/Footer.jsx";
 import Preloader from "./components/Preloader.jsx";
 import AppRoutes from "./components/AppRoutes.jsx";
+import { featuredWorks, heroProjects } from "./data/projects.js";
 
 export default function App() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    [...heroProjects, ...featuredWorks].forEach((item) => {
+      const img = new Image();
+      img.src = item.image;
+    });
+
     const lenis = new Lenis({
       duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - 2 ** (-10 * t)),

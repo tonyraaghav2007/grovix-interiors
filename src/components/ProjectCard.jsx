@@ -7,10 +7,9 @@ export default function ProjectCard({ project, onSelect }) {
   return (
     <motion.button
       type="button"
-      layoutId={`project-card-${project.uid}`}
       onClick={() => onSelect(project)}
       whileHover={isVertical ? undefined : { y: -6 }}
-      transition={{ layout: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } }}
+      transition={{ duration: 0.25, ease: "easeOut" }}
       className={`relative h-[22rem] md:h-[30rem] w-full text-left rounded-3xl cursor-pointer overflow-hidden bg-[#141414] border border-white/10 shadow-2xl group ${
         isVertical ? "col-span-1" : project.colSpan
       }`}
